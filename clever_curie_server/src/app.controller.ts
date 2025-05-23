@@ -6,11 +6,6 @@ import { ICreateUserParams, ILoginParams } from './app.types';
 export class AppController {
   constructor(private readonly appService: AppService) {}
 
-  @Get()
-  getHello(): string {
-    return this.appService.getHello();
-  }
-
   @Post('register-user')
   async registerUser(@Body() body: ICreateUserParams) {
     try {
@@ -24,23 +19,6 @@ export class AppController {
       return {
         success: false,
         message: 'Failed to register user'
-      }
-    }
-  }
-
-  @Post('logi-user')
-  async login(@Body() body: ILoginParams) {
-    try {
-      const token = await this.appService.login(body);
-      return {
-        success: true,
-        message: 'Login successful',
-      }
-    }
-    catch(err) {
-      return {
-        success: false,
-        message: 'Failed to login'
       }
     }
   }

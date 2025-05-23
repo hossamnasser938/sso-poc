@@ -23,7 +23,6 @@ const RegistrationForm: React.FC<Props> = ({ onSwitchToLogin }) => {
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    // TODO: Handle form submission
     try {
       const response = await axios.post('http://localhost:3002/api/register-user', formData);
       console.log({response});
