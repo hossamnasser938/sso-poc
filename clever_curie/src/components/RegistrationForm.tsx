@@ -1,6 +1,7 @@
 import React, { useState, FormEvent } from 'react';
 import styles from './LoginForm.module.css';
 import axios from 'axios';
+import config from '../config';
 
 interface RegistrationFormData {
   email: string;
@@ -24,13 +25,13 @@ const RegistrationForm: React.FC<Props> = ({ onSwitchToLogin }) => {
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     try {
-      const response = await axios.post('http://localhost:3002/api/register-user', formData);
+      const response = await axios.post(`${config.apiUrl}/api/register-user`, formData);
       console.log({response});
       alert('success');
-    }
-    catch(err) {
-      console.error(`failed to register user ${err}`);
-      alert('failure');
+      onSwitchToLogin();
+    } catch (error) {
+      console.error(error);
+      alert('failed');
     }
   };
 

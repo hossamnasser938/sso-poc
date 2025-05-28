@@ -6,7 +6,7 @@ import { ICreateUserParams, ILoginParams } from './app.types';
 export class AppService {
   async registerUser(body: ICreateUserParams) {
     try {
-      await axios.post('http://localhost:3003/api/register-user', body);
+      await axios.post('http://identity:3003/api/register-user', body);
     }
     catch(err) {
       console.error(`failed to register user ${err}`);

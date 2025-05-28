@@ -3,7 +3,7 @@ import axios from 'axios';
 import { ICreateUserParams, ILoginParams } from './app.types';
 
 const REALM = 'master';
-const KEYCLOAK_BASE_URL = 'http://localhost:8080';
+const KEYCLOAK_BASE_URL = 'http://keycloak:8080';
 // Admin endpoints
 axios.defaults.baseURL = `${KEYCLOAK_BASE_URL}/admin/realms/${REALM}`;
 
