@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body } from '@nestjs/common';
+import { Controller, Get, Post, Body, HttpCode, HttpStatus, HttpException } from '@nestjs/common';
 import { AppService } from './app.service';
 import { ICreateUserParams, ILoginParams } from './app.types';
 
@@ -16,10 +16,28 @@ export class AppController {
       }
     }
     catch(err) {
-      return {
+      throw new HttpException({
         success: false,
         message: 'Failed to register user'
+      }, HttpStatus.BAD_REQUEST);
+    }
+  }
+
+  @Post('login-user')
+  async login(@Body() body: ILoginParams) {
+    try {
+      const token = await this.appService.login(body);
+      return {
+        success: true,
+        token,
+        message: 'Login successful'
       }
+    }
+    catch(err) {
+      throw new HttpException({
+        success: false,
+        message: 'Invalid credentials'
+      }, HttpStatus.UNAUTHORIZED);
     }
   }
 }

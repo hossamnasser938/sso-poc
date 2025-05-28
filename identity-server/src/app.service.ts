@@ -39,26 +39,131 @@ export class AppService {
     }
   }
 
-  private async createUser(body: ICreateUserParams) {
+  private async getUserAccessToken(email: string, password: string) {
     try {
-      const token = await this.getAdminAccessToken();
-
-      const response = await axios.post('users', {
-        username: body.email,
-        email: body.email,
-        firstName: body.firstName,
-        lastName: body.lastName,
-        enabled: true,
-      }, {
-        headers: {
-          'Authorization': `Bearer ${token}`
+      const params = new URLSearchParams();
+      params.append('grant_type', 'password');
+      params.append('client_id', 'admin-cli');
+      params.append('username', email);
+      params.append('password', password);
+  
+      const response = await axios.post(
+        `${KEYCLOAK_BASE_URL}/realms/${REALM}/protocol/openid-connect/token`,
+        params,
+        {
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded'
+          }
         }
-      });
-
-      return response.data;
+      );
+  
+      return response.data.access_token;
     }
     catch(err) {
-      console.error(`failed to create user ${err}`);
+      console.error(`failed to get admin access token ${err}`);
+      throw err;
+    }
+  }
+
+  private async validateClientAndRole(clientId: string, roleName: string) {
+    const token = await this.getAdminAccessToken();
+
+    // 1. Get the client
+    const clientsResponse = await axios.get('clients', {
+      headers: {
+        'Authorization': `Bearer ${token}`
+      },
+      params: {
+        clientId
+      }
+    });
+
+    const client = clientsResponse.data[0];
+    if (!client) {
+      throw new Error(`Client ${clientId} not found`);
+    }
+
+    // 2. Get available roles for the client
+    const rolesResponse = await axios.get(`clients/${client.id}/roles`, {
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
+    });
+
+    const role = rolesResponse.data.find(r => r.name === roleName);
+    if (!role) {
+      throw new Error(`Role ${roleName} not found in client ${clientId}`);
+    }
+
+    return { client, role };
+  }
+
+  private async assignRoleToUser(userId: string, clientId: string, roleName: string) {
+    try {
+      const token = await this.getAdminAccessToken();
+      const { client, role } = await this.validateClientAndRole(clientId, roleName);
+
+      // Assign the client role to the user
+      await axios.post(
+        `users/${userId}/role-mappings/clients/${client.id}`,
+        [{
+          id: role.id,
+          name: role.name,
+          clientRole: true,
+          composite: false,
+          containerId: client.id
+        }],
+        {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          }
+        }
+      );
+    } catch (error) {
+      console.error('Error assigning role:', error.response?.data || error.message);
+      throw error;
+    }
+  }
+
+  private async createUser(body: ICreateUserParams) {
+    const token = await this.getAdminAccessToken();
+
+    // Create the user
+    await axios.post('users', {
+      username: body.email,
+      email: body.email,
+      firstName: body.firstName,
+      lastName: body.lastName,
+      enabled: true,
+    }, {
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
+    });
+
+    const userData = await this.getUser(body.email);
+
+    return userData;
+  }
+
+  async registerUser(body: ICreateUserParams) {
+    try {
+      // Validate client and role before creating user
+      await this.validateClientAndRole(body.clientId, body.role);
+
+      // Create the user
+      const userData = await this.createUser(body);
+
+      await this.setUserPassword(userData.id, body.password)
+
+      // Assign the role to the user
+      await this.assignRoleToUser(userData.id, body.clientId, body.role);
+
+      return userData;
+    }
+    catch(err) {
+      console.error(`failed to register user ${err}`);
       throw err;
     }
   }
@@ -108,24 +213,10 @@ export class AppService {
     }
   }
 
-  async registerUser(body: ICreateUserParams) {
-    try {
-      const token = await this.getAdminAccessToken();
-
-      await this.createUser(body);
-      const user = await this.getUser(body.email);
-
-      await this.setUserPassword(user.id, body.password)
-    }
-    catch(err) {
-      console.error(`failed to register user ${err}`);
-      throw err;
-    }
-  }
-
   async login(body: ILoginParams) {
     try {
-      const token = await this.getAdminAccessToken();
+      const token = await this.getUserAccessToken(body.email, body.password);
+      return token;
     }
     catch(err) {
       console.error(`failed to login ${err}`);

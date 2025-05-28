@@ -3,6 +3,7 @@ export interface ICreateUserParams {
   password: string;
   firstName: string;
   lastName: string;
+  role: string;
 }
 
 export interface ILoginParams {

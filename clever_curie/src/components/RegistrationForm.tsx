@@ -3,11 +3,14 @@ import styles from './LoginForm.module.css';
 import axios from 'axios';
 import config from '../config';
 
+type UserRole = 'patient' | 'hcp';
+
 interface RegistrationFormData {
   email: string;
   password: string;
   firstName: string;
   lastName: string;
+  role: UserRole;
 }
 
 interface Props {
@@ -19,7 +22,8 @@ const RegistrationForm: React.FC<Props> = ({ onSwitchToLogin }) => {
     email: '',
     password: '',
     firstName: '',
-    lastName: ''
+    lastName: '',
+    role: 'patient' // default role
   });
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -35,7 +39,7 @@ const RegistrationForm: React.FC<Props> = ({ onSwitchToLogin }) => {
     }
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({
       ...prev,
@@ -90,6 +94,20 @@ const RegistrationForm: React.FC<Props> = ({ onSwitchToLogin }) => {
             onChange={handleChange}
             required
           />
+        </div>
+        <div className={styles['form-group']}>
+          <label htmlFor="role">Role:</label>
+          <select
+            id="role"
+            name="role"
+            value={formData.role}
+            onChange={handleChange}
+            required
+            className={styles['form-select']}
+          >
+            <option value="patient">Patient</option>
+            <option value="hcp">Healthcare Provider</option>
+          </select>
         </div>
         <button type="submit">Register</button>
         <p className={styles['switch-form']}>
