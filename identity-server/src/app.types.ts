@@ -10,4 +10,5 @@ export interface ICreateUserParams {
 export interface ILoginParams {
   email: string;
   password: string;
+  clientId: string;
 }

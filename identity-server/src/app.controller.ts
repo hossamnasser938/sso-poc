@@ -25,6 +25,7 @@ export class AppController {
 
   @Post('login-user')
   async login(@Body() body: ILoginParams) {
+    console.log({body})
     try {
       const token = await this.appService.login(body);
       return {

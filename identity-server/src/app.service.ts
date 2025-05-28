@@ -14,36 +14,14 @@ export class AppService {
   }
 
   private async getAdminAccessToken() {
-    try {
-      const params = new URLSearchParams();
-      params.append('grant_type', 'password');
-      params.append('client_id', 'admin-cli');
-      params.append('username', 'admin');
-      params.append('password', 'admin');
-  
-      const response = await axios.post(
-        `${KEYCLOAK_BASE_URL}/realms/${REALM}/protocol/openid-connect/token`,
-        params,
-        {
-          headers: {
-            'Content-Type': 'application/x-www-form-urlencoded'
-          }
-        }
-      );
-  
-      return response.data.access_token;
-    }
-    catch(err) {
-      console.error(`failed to get admin access token ${err}`);
-      throw err;
-    }
+    return this.getUserAccessToken('admin', 'admin', 'admin-cli');
   }
 
-  private async getUserAccessToken(email: string, password: string) {
+  private async getUserAccessToken(email: string, password: string, clientId: string) {
     try {
       const params = new URLSearchParams();
       params.append('grant_type', 'password');
-      params.append('client_id', 'admin-cli');
+      params.append('client_id', clientId);
       params.append('username', email);
       params.append('password', password);
   
@@ -60,7 +38,7 @@ export class AppService {
       return response.data.access_token;
     }
     catch(err) {
-      console.error(`failed to get admin access token ${err}`);
+      console.error(`failed to get access token ${err}`);
       throw err;
     }
   }
@@ -215,7 +193,7 @@ export class AppService {
 
   async login(body: ILoginParams) {
     try {
-      const token = await this.getUserAccessToken(body.email, body.password);
+      const token = await this.getUserAccessToken(body.email, body.password, body.clientId);
       return token;
     }
     catch(err) {
