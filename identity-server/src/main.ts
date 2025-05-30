@@ -3,10 +3,18 @@ import { AppModule } from './app.module';
 import { Logger } from '@nestjs/common';
 
 const PORT = process.env.PORT || 3003;
+const FRONT_END_APP_PORT = 3004
 
 async function bootstrap() {
   const logger = new Logger('Bootstrap');
   const app = await NestFactory.create(AppModule);
+
+  // Enable CORS for React frontend
+  app.enableCors({
+    origin: `http://localhost:${FRONT_END_APP_PORT}`,
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
+    credentials: true,
+  });
 
   // Add global prefix for API endpoints
   app.setGlobalPrefix('api');

@@ -1,25 +1,69 @@
-import React, { useState } from 'react';
-import './App.css';
-import LoginForm from './components/LoginForm';
-import RegistrationForm from './components/RegistrationForm';
+import React from 'react';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import AuthCallback from './components/AuthCallback';
+import { AppBar, Toolbar, Typography, Button, Container, Box } from '@mui/material';
 
-type FormType = 'login' | 'register';
-
-function App() {
-  const [currentForm, setCurrentForm] = useState<FormType>('login');
-
-  const switchToRegister = () => setCurrentForm('register');
-  const switchToLogin = () => setCurrentForm('login');
+const MainContent: React.FC = () => {
+  const { isAuthenticated, login, logout } = useAuth();
 
   return (
-    <div className="App">
-      {currentForm === 'login' ? (
-        <LoginForm onSwitchToRegister={switchToRegister} />
-      ) : (
-        <RegistrationForm onSwitchToLogin={switchToLogin} />
-      )}
-    </div>
+    <Box>
+      <AppBar position="static">
+        <Toolbar>
+          <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
+            Clever Curie
+          </Typography>
+          {isAuthenticated ? (
+            <Button color="inherit" onClick={logout}>
+              Logout
+            </Button>
+          ) : (
+            <Button color="inherit" onClick={login}>
+              Login
+            </Button>
+          )}
+        </Toolbar>
+      </AppBar>
+      <Container maxWidth="md" sx={{ mt: 4 }}>
+        {isAuthenticated ? (
+          <Box>
+            <Typography variant="h4" gutterBottom>
+              Welcome to Clever Curie!
+            </Typography>
+            <Typography variant="body1">
+              You are now logged in and can access all features.
+            </Typography>
+          </Box>
+        ) : (
+          <Box>
+            <Typography variant="h4" gutterBottom>
+              Welcome to Clever Curie
+            </Typography>
+            <Typography variant="body1" gutterBottom>
+              Please log in to access the application.
+            </Typography>
+            <Button variant="contained" onClick={login}>
+              Login
+            </Button>
+          </Box>
+        )}
+      </Container>
+    </Box>
   );
-}
+};
+
+const App: React.FC = () => {
+  return (
+    <Router>
+      <AuthProvider>
+        <Routes>
+          <Route path="/auth/callback" element={<AuthCallback />} />
+          <Route path="/" element={<MainContent />} />
+        </Routes>
+      </AuthProvider>
+    </Router>
+  );
+};
 
 export default App;

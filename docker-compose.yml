@@ -30,6 +30,20 @@ services:
     ports:
       - "8080:8080"
 
+  org_auth:
+    build:
+      context: ./org_auth
+      dockerfile: Dockerfile
+    ports:
+      - "3004:3004"
+    environment:
+      - PORT=3004
+    volumes:
+      - ./org_auth:/app
+      - /app/node_modules
+    depends_on:
+      - identity
+
   frontend:
     build:
       context: ./clever_curie
@@ -37,6 +51,7 @@ services:
     ports:
       - "3001:3001"
     environment:
+      - PORT=3001
       - CLEVER_CURIE_SERVER_URL=http://localhost:3002
     volumes:
       - ./clever_curie:/app

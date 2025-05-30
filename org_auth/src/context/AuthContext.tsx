@@ -1,0 +1,112 @@
+import React, { createContext, useContext, useState, useEffect } from 'react';
+import axios from 'axios';
+
+interface AuthContextType {
+  isAuthenticated: boolean;
+  user: any | null;
+  login: (email: string, password: string, clientId: string, redirectUri?: string) => Promise<void>;
+  register: (
+    email: string, 
+    password: string, 
+    firstName: string, 
+    lastName: string, 
+    clientId: string,
+    redirectUri?: string, 
+    role?: string
+  ) => Promise<void>;
+  logout: () => void;
+}
+
+interface AuthResponse {
+  token: string;
+  user: any;
+}
+
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [user, setUser] = useState<any | null>(null);
+
+  useEffect(() => {
+    // Check if user is authenticated on mount
+    const token = localStorage.getItem('token');
+    if (token) {
+      setIsAuthenticated(true);
+      // TODO: Decode and set user from token
+    }
+  }, []);
+
+  const handleAuthSuccess = (response: AuthResponse, redirectUri?: string) => {
+    localStorage.setItem('token', response.token);
+    setIsAuthenticated(true);
+    setUser(response.user);
+
+    if (redirectUri) {
+      // Add token to redirect URL
+      const separator = redirectUri.includes('?') ? '&' : '?';
+      window.location.href = `${redirectUri}${separator}token=${response.token}`;
+    }
+  };
+
+  const login = async (email: string, password: string, clientId: string, redirectUri?: string) => {
+    try {
+      const response = await axios.post<AuthResponse>('http://localhost:3003/api/login-user', {
+        email,
+        password,
+        clientId
+      });
+
+      handleAuthSuccess(response.data, redirectUri);
+    } catch (error) {
+      console.error('Login error:', error);
+      throw error;
+    }
+  };
+
+  const register = async (
+    email: string, 
+    password: string, 
+    firstName: string, 
+    lastName: string, 
+    clientId: string,
+    redirectUri?: string, 
+    role: string = 'patient'
+  ) => {
+    try {
+      const response = await axios.post<AuthResponse>('http://localhost:3003/api/register-user', {
+        email,
+        password,
+        firstName,
+        lastName,
+        role,
+        clientId
+      });
+
+      handleAuthSuccess(response.data, redirectUri);
+    } catch (error) {
+      console.error('Registration error:', error);
+      throw error;
+    }
+  };
+
+  const logout = () => {
+    localStorage.removeItem('token');
+    setIsAuthenticated(false);
+    setUser(null);
+  };
+
+  return (
+    <AuthContext.Provider value={{ isAuthenticated, user, login, register, logout }}>
+      {children}
+    </AuthContext.Provider>
+  );
+};
+
+export const useAuth = () => {
+  const context = useContext(AuthContext);
+  if (context === undefined) {
+    throw new Error('useAuth must be used within an AuthProvider');
+  }
+  return context;
+}; 
