@@ -6,6 +6,7 @@ const IDENTITY_SERVER_URL = process.env.REACT_APP_IDENTITY_SERVER_URL;
 interface AuthContextType {
   isAuthenticated: boolean;
   user: any | null;
+  token: any | null;
   login: (email: string, password: string, clientId: string, redirectUri?: string) => Promise<void>;
   register: (
     email: string, 
@@ -29,11 +30,13 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [user, setUser] = useState<any | null>(null);
+  const [token, setToken] = useState<any | null>(null);
 
   useEffect(() => {
     // Check if user is authenticated on mount
     const token = localStorage.getItem('token');
     if (token) {
+      setToken(token);
       setIsAuthenticated(true);
       // TODO: Decode and set user from token
     }
@@ -43,6 +46,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     localStorage.setItem('token', response.token);
     setIsAuthenticated(true);
     setUser(response.user);
+    setToken(response.token);
 
     if (redirectUri) {
       // Add token to redirect URL
@@ -99,7 +103,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   return (
-    <AuthContext.Provider value={{ isAuthenticated, user, login, register, logout }}>
+    <AuthContext.Provider value={{ isAuthenticated, user, login, register, logout, token }}>
       {children}
     </AuthContext.Provider>
   );

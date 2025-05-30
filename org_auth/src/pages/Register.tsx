@@ -26,10 +26,17 @@ const Register: React.FC = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [role, setRole] = useState<UserRole>('patient');
   const [error, setError] = useState('');
-  const { register } = useAuth();
+  const { isAuthenticated, token, register } = useAuth();
   const [searchParams] = useSearchParams();
   const redirectUri = searchParams.get('redirect_uri');
   const clientId = searchParams.get('client_id');
+
+  useEffect(() => {
+    if (isAuthenticated && token && redirectUri) {
+      const separator = redirectUri.includes('?') ? '&' : '?';
+      window.location.href = `${redirectUri}${separator}token=${token}`;
+    }
+  }, [isAuthenticated, token, redirectUri]);
 
   useEffect(() => {
     if (!clientId) {
@@ -65,6 +72,25 @@ const Register: React.FC = () => {
       setError('Registration failed. Please try again.');
     }
   };
+
+  if (isAuthenticated && redirectUri) {
+    return (
+      <Container component="main" maxWidth="xs">
+        <Box
+          sx={{
+            marginTop: 8,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+          }}
+        >
+          <Typography variant="h6">
+            Redirecting...
+          </Typography>
+        </Box>
+      </Container>
+    );
+  }
 
   return (
     <Container component="main" maxWidth="xs">

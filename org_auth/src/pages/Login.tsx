@@ -9,17 +9,30 @@ import {
   Link,
   Alert,
 } from '@mui/material';
-import { Link as RouterLink, useSearchParams, useNavigate } from 'react-router-dom';
+import { Link as RouterLink, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 const Login: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  const { login } = useAuth();
+  const { isAuthenticated, token, login } = useAuth();
   const [searchParams] = useSearchParams();
   const redirectUri = searchParams.get('redirect_uri');
   const clientId = searchParams.get('client_id');
+
+  useEffect(() => {
+    // If user is already authenticated and there's a redirect URI, redirect immediately
+    console.log({
+      isAuthenticated,
+      token,
+      redirectUri,
+    })
+    if (isAuthenticated && token && redirectUri) {
+      const separator = redirectUri.includes('?') ? '&' : '?';
+      window.location.href = `${redirectUri}${separator}token=${token}`;
+    }
+  }, [isAuthenticated, token, redirectUri]);
 
   useEffect(() => {
     if (!clientId) {
@@ -42,6 +55,26 @@ const Login: React.FC = () => {
       setError('Invalid email or password');
     }
   };
+
+  // If already authenticated and there's a redirect URI, show loading state
+  if (isAuthenticated && redirectUri) {
+    return (
+      <Container component="main" maxWidth="xs">
+        <Box
+          sx={{
+            marginTop: 8,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+          }}
+        >
+          <Typography variant="h6">
+            Redirecting...
+          </Typography>
+        </Box>
+      </Container>
+    );
+  }
 
   return (
     <Container component="main" maxWidth="xs">
