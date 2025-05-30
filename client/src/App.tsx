@@ -4,6 +4,8 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import AuthCallback from './components/AuthCallback';
 import { AppBar, Toolbar, Typography, Button, Container, Box } from '@mui/material';
 
+const CLIENT_NAME = process.env.REACT_APP_CLIENT_NAME;
+
 const MainContent: React.FC = () => {
   const { isAuthenticated, login, logout } = useAuth();
 
@@ -12,7 +14,7 @@ const MainContent: React.FC = () => {
       <AppBar position="static">
         <Toolbar>
           <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
-            Clever Curie
+            {CLIENT_NAME}
           </Typography>
           {isAuthenticated ? (
             <Button color="inherit" onClick={logout}>
@@ -29,7 +31,7 @@ const MainContent: React.FC = () => {
         {isAuthenticated ? (
           <Box>
             <Typography variant="h4" gutterBottom>
-              Welcome to Clever Curie!
+              Welcome to {CLIENT_NAME}!
             </Typography>
             <Typography variant="body1">
               You are now logged in and can access all features.
@@ -38,7 +40,7 @@ const MainContent: React.FC = () => {
         ) : (
           <Box>
             <Typography variant="h4" gutterBottom>
-              Welcome to Clever Curie
+              Welcome to {CLIENT_NAME}
             </Typography>
             <Typography variant="body1" gutterBottom>
               Please log in to access the application.

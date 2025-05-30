@@ -30,61 +30,98 @@ services:
     ports:
       - "8080:8080"
 
+  identity_server:
+    build:
+      context: ./identity_server
+      dockerfile: Dockerfile
+    ports:
+      - "3001:3001"
+    environment:
+      - PORT=3001
+    volumes:
+      - ./identity_server:/app
+      - /app/node_modules
+    depends_on:
+      - keycloak
+
   org_auth:
     build:
       context: ./org_auth
       dockerfile: Dockerfile
+      args:
+        REACT_APP_IDENTITY_SERVER_URL: http://localhost:3001
     ports:
-      - "3004:3004"
+      - "3002:3002"
     environment:
-      - PORT=3004
-      - CLIENT_ID=clever_curie
+      - PORT=3002
     volumes:
       - ./org_auth:/app
       - /app/node_modules
     depends_on:
       - identity_server
 
-  client:
+  clever_curie_client:
     build:
       context: ./client
       dockerfile: Dockerfile
       args:
         REACT_APP_CLIENT_ID: clever_curie
+        REACT_APP_CLIENT_NAME: Clever Curie
+        REACT_APP_CLIENT_COLOR: #0000ff
+        REACT_APP_AUTH_URL: http://localhost:3002
     ports:
-      - "3001:3001"
+      - "3003:3003"
     environment:
-      - PORT=3001
+      - PORT=3003
     volumes:
       - ./client:/app
       - /app/node_modules
     depends_on:
-      - client_server
+      - clever_curie_client_server
 
-  client_server:
+  clever_curie_client_server:
     build:
       context: ./client_server
       dockerfile: Dockerfile
     ports:
-      - "3002:3002"
+      - "3004:3004"
     environment:
-      - PORT=3002
+      - PORT=3004
     volumes:
       - ./client_server:/app
       - /app/node_modules
     depends_on:
       - keycloak
 
-  identity_server:
+  promchronic_client:
     build:
-      context: ./identity_server
+      context: ./client
+      dockerfile: Dockerfile
+      args:
+        REACT_APP_CLIENT_ID: promchronic
+        REACT_APP_CLIENT_NAME: Promchronic
+        REACT_APP_CLIENT_COLOR: #00ff00
+        REACT_APP_AUTH_URL: http://localhost:3002
+    ports:
+      - "3005:3005"
+    environment:
+      - PORT=3005
+    volumes:
+      - ./client:/app
+      - /app/node_modules
+    depends_on:
+      - clever_curie_client_server
+
+  promchronic_client_server:
+    build:
+      context: ./client_server
       dockerfile: Dockerfile
     ports:
-      - "3003:3003"
+      - "3006:3006"
     environment:
-      - PORT=3003
+      - PORT=3006
     volumes:
-      - ./identity_server:/app
+      - ./client_server:/app
       - /app/node_modules
     depends_on:
       - keycloak

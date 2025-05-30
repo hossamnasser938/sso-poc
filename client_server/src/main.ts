@@ -2,8 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { Logger } from '@nestjs/common';
 
-const PORT = process.env.PORT || 3002;
-const FRONT_END_APP_PORT = 3001;
+const PORT = process.env.PORT || 3003;
 
 async function bootstrap() {
   const logger = new Logger('Bootstrap');
@@ -11,7 +10,7 @@ async function bootstrap() {
 
   // Enable CORS for React frontend
   app.enableCors({
-    origin: `http://localhost:${FRONT_END_APP_PORT}`,
+    origin: `*`,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
     credentials: true,
   });

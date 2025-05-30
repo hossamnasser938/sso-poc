@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import axios from 'axios';
 
+const IDENTITY_SERVER_URL = process.env.REACT_APP_IDENTITY_SERVER_URL;
+
 interface AuthContextType {
   isAuthenticated: boolean;
   user: any | null;
@@ -51,7 +53,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const login = async (email: string, password: string, clientId: string, redirectUri?: string) => {
     try {
-      const response = await axios.post<AuthResponse>('http://localhost:3003/api/login-user', {
+      const response = await axios.post<AuthResponse>(`${IDENTITY_SERVER_URL}/api/login-user`, {
         email,
         password,
         clientId
@@ -74,7 +76,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     role: string = 'patient'
   ) => {
     try {
-      const response = await axios.post<AuthResponse>('http://localhost:3003/api/register-user', {
+      const response = await axios.post<AuthResponse>(`${IDENTITY_SERVER_URL}/api/register-user`, {
         email,
         password,
         firstName,

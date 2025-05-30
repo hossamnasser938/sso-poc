@@ -11,8 +11,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 const CLIENT_ID = process.env.REACT_APP_CLIENT_ID;
-console.log({CLIENT_ID})
-const AUTH_URL = 'http://localhost:3004';
+const AUTH_URL = process.env.REACT_APP_AUTH_URL;
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
