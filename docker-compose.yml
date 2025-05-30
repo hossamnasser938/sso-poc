@@ -67,7 +67,7 @@ services:
       args:
         REACT_APP_CLIENT_ID: clever_curie
         REACT_APP_CLIENT_NAME: Clever Curie
-        REACT_APP_CLIENT_COLOR: #0000ff
+        REACT_APP_CLIENT_COLOR: "#0000ff"
         REACT_APP_AUTH_URL: http://localhost:3002
     ports:
       - "3003:3003"
@@ -100,7 +100,7 @@ services:
       args:
         REACT_APP_CLIENT_ID: promchronic
         REACT_APP_CLIENT_NAME: Promchronic
-        REACT_APP_CLIENT_COLOR: #00ff00
+        REACT_APP_CLIENT_COLOR: "#00ff00"
         REACT_APP_AUTH_URL: http://localhost:3002
     ports:
       - "3005:3005"
