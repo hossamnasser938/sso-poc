@@ -18,7 +18,6 @@ const Login: React.FC = () => {
   const [error, setError] = useState('');
   const { login } = useAuth();
   const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
   const redirectUri = searchParams.get('redirect_uri');
   const clientId = searchParams.get('client_id');
 

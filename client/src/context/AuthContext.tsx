@@ -10,7 +10,8 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const CLIENT_ID = 'clever_curie';
+const CLIENT_ID = process.env.REACT_APP_CLIENT_ID;
+console.log({CLIENT_ID})
 const AUTH_URL = 'http://localhost:3004';
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {

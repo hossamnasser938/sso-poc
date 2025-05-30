@@ -28,7 +28,6 @@ const Register: React.FC = () => {
   const [error, setError] = useState('');
   const { register } = useAuth();
   const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
   const redirectUri = searchParams.get('redirect_uri');
   const clientId = searchParams.get('client_id');
 

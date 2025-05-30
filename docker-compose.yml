@@ -38,51 +38,53 @@ services:
       - "3004:3004"
     environment:
       - PORT=3004
+      - CLIENT_ID=clever_curie
     volumes:
       - ./org_auth:/app
       - /app/node_modules
     depends_on:
-      - identity
+      - identity_server
 
-  frontend:
+  client:
     build:
-      context: ./clever_curie
+      context: ./client
       dockerfile: Dockerfile
+      args:
+        REACT_APP_CLIENT_ID: clever_curie
     ports:
       - "3001:3001"
     environment:
       - PORT=3001
-      - CLEVER_CURIE_SERVER_URL=http://localhost:3002
     volumes:
-      - ./clever_curie:/app
+      - ./client:/app
       - /app/node_modules
     depends_on:
-      - backend
+      - client_server
 
-  backend:
+  client_server:
     build:
-      context: ./clever_curie_server
+      context: ./client_server
       dockerfile: Dockerfile
     ports:
       - "3002:3002"
     environment:
       - PORT=3002
     volumes:
-      - ./clever_curie_server:/app
+      - ./client_server:/app
       - /app/node_modules
     depends_on:
       - keycloak
 
-  identity:
+  identity_server:
     build:
-      context: ./identity-server
+      context: ./identity_server
       dockerfile: Dockerfile
     ports:
       - "3003:3003"
     environment:
       - PORT=3003
     volumes:
-      - ./identity-server:/app
+      - ./identity_server:/app
       - /app/node_modules
     depends_on:
       - keycloak

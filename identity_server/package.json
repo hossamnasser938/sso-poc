@@ -1,5 +1,5 @@
 {
-  "name": "identity-server",
+  "name": "identity_server",
   "version": "0.0.1",
   "description": "Identity server service for Keycloak integration",
   "author": "",
