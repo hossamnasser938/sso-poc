@@ -9,8 +9,9 @@ axios.defaults.baseURL = `${KEYCLOAK_BASE_URL}/admin/realms/${REALM}`;
 
 @Injectable()
 export class AppService {
-  getHello(): string {
-    return 'Hello World!';
+  async getPublicKeys() {
+    const response = await axios.get(`${KEYCLOAK_BASE_URL}/realms/${REALM}/protocol/openid-connect/certs`);
+    return response.data;
   }
 
   private async getAdminAccessToken() {
@@ -21,6 +22,7 @@ export class AppService {
     try {
       const params = new URLSearchParams();
       params.append('grant_type', 'password');
+      params.append('scope', 'openid');
       params.append('client_id', clientId);
       params.append('username', email);
       params.append('password', password);
@@ -35,7 +37,7 @@ export class AppService {
         }
       );
   
-      return response.data.access_token;
+      return response.data.id_token;
     }
     catch(err) {
       console.error(`failed to get access token ${err}`);

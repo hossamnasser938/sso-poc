@@ -6,6 +6,11 @@ import { ICreateUserParams, ILoginParams } from './app.types';
 export class AppController {
   constructor(private readonly appService: AppService) {}
 
+  @Get('publick-keys')
+  async getPublicKeys() {
+    return this.appService.getPublicKeys();
+  }
+
   @Post('register-user')
   async registerUser(@Body() body: ICreateUserParams) {
     try {
