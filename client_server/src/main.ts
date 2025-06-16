@@ -18,9 +18,8 @@ async function bootstrap() {
   // Add global prefix for API endpoints
   app.setGlobalPrefix('api');
 
-  
   await app.listen(PORT);
-  
+
   logger.log(`Application is running on: http://localhost:${PORT}`);
   logger.log(`API documentation available at: http://localhost:${PORT}/api`);
 }

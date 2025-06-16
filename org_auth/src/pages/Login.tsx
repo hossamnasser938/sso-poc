@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from "react";
 import {
   Container,
   Box,
@@ -8,18 +8,18 @@ import {
   Paper,
   Link,
   Alert,
-} from '@mui/material';
-import { Link as RouterLink, useSearchParams } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+} from "@mui/material";
+import { Link as RouterLink, useSearchParams } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 const Login: React.FC = () => {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
   const { isAuthenticated, token, login } = useAuth();
   const [searchParams] = useSearchParams();
-  const redirectUri = searchParams.get('redirect_uri');
-  const clientId = searchParams.get('client_id');
+  const redirectUri = searchParams.get("redirect_uri");
+  const clientId = searchParams.get("client_id");
 
   useEffect(() => {
     // If user is already authenticated and there's a redirect URI, redirect immediately
@@ -27,32 +27,32 @@ const Login: React.FC = () => {
       isAuthenticated,
       token,
       redirectUri,
-    })
+    });
     if (isAuthenticated && token && redirectUri) {
-      const separator = redirectUri.includes('?') ? '&' : '?';
+      const separator = redirectUri.includes("?") ? "&" : "?";
       window.location.href = `${redirectUri}${separator}token=${token}`;
     }
   }, [isAuthenticated, token, redirectUri]);
 
   useEffect(() => {
     if (!clientId) {
-      setError('Client ID is required');
+      setError("Client ID is required");
     }
   }, [clientId]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
-    
+    setError("");
+
     if (!clientId) {
-      setError('Client ID is required');
+      setError("Client ID is required");
       return;
     }
 
     try {
       await login(email, password, clientId, redirectUri || undefined);
     } catch (err) {
-      setError('Invalid email or password');
+      setError("Invalid email or password");
     }
   };
 
@@ -63,14 +63,12 @@ const Login: React.FC = () => {
         <Box
           sx={{
             marginTop: 8,
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
           }}
         >
-          <Typography variant="h6">
-            Redirecting...
-          </Typography>
+          <Typography variant="h6">Redirecting...</Typography>
         </Box>
       </Container>
     );
@@ -81,35 +79,39 @@ const Login: React.FC = () => {
       <Box
         sx={{
           marginTop: 8,
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
         }}
       >
         <Paper
           elevation={3}
           sx={{
             padding: 4,
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            width: '100%',
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            width: "100%",
           }}
         >
           <Typography component="h1" variant="h5">
             Sign in
           </Typography>
           {!clientId && (
-            <Alert severity="error" sx={{ mt: 2, width: '100%' }}>
+            <Alert severity="error" sx={{ mt: 2, width: "100%" }}>
               Client ID is required to proceed with login.
             </Alert>
           )}
           {redirectUri && clientId && (
-            <Alert severity="info" sx={{ mt: 2, width: '100%' }}>
+            <Alert severity="info" sx={{ mt: 2, width: "100%" }}>
               You will be redirected back to your application after signing in.
             </Alert>
           )}
-          <Box component="form" onSubmit={handleSubmit} sx={{ mt: 3, width: '100%' }}>
+          <Box
+            component="form"
+            onSubmit={handleSubmit}
+            sx={{ mt: 3, width: "100%" }}
+          >
             <TextField
               margin="normal"
               required
@@ -146,10 +148,12 @@ const Login: React.FC = () => {
             >
               Sign In
             </Button>
-            <Box sx={{ textAlign: 'center' }}>
-              <Link 
-                component={RouterLink} 
-                to={`/register${searchParams.toString() ? `?${searchParams.toString()}` : ''}`}
+            <Box sx={{ textAlign: "center" }}>
+              <Link
+                component={RouterLink}
+                to={`/register${
+                  searchParams.toString() ? `?${searchParams.toString()}` : ""
+                }`}
                 variant="body2"
               >
                 {"Don't have an account? Sign Up"}
@@ -162,4 +166,4 @@ const Login: React.FC = () => {
   );
 };
 
-export default Login; 
+export default Login;

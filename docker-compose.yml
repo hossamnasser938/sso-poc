@@ -1,4 +1,4 @@
-version: '3.8'
+version: "3.8"
 
 services:
   postgres:
@@ -10,6 +10,8 @@ services:
       POSTGRES_PASSWORD: SUPERsecret
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
 
   keycloak:
     image: quay.io/keycloak/keycloak:24.0.2
@@ -38,6 +40,8 @@ services:
       - "3001:3001"
     environment:
       - PORT=3001
+      - KEYCLOAK_BASE_URL=http://keycloak:8080
+      - KEYCLOAK_REALM=master
     volumes:
       - ./identity_server:/app
       - /app/node_modules
@@ -69,6 +73,9 @@ services:
         REACT_APP_CLIENT_NAME: Myonclinic
         REACT_APP_CLIENT_COLOR: "#0000ff"
         REACT_APP_AUTH_URL: http://localhost:3002
+        REACT_APP_SERVER_URL: http://localhost:3004
+        REACT_APP_KEYCLOAK_BASE_URL: http://localhost:8080
+        REACT_APP_KEYCLOAK_REALM: master
     ports:
       - "3003:3003"
     environment:
@@ -87,6 +94,11 @@ services:
       - "3004:3004"
     environment:
       - PORT=3004
+      - KEYCLOAK_BASE_URL=http://keycloak:8080
+      - KEYCLOAK_REALM=master
+      - CLIENT_ID=myonclinic
+      - CLIENT_SECRET=x9tSu7xrVKw1sRdLawTT689J5ctjZH8O
+      - REDIRECT_URI=http://localhost:3003/auth/callback
     volumes:
       - ./client_server:/app
       - /app/node_modules
@@ -102,6 +114,9 @@ services:
         REACT_APP_CLIENT_NAME: Promchronic
         REACT_APP_CLIENT_COLOR: "#00ff00"
         REACT_APP_AUTH_URL: http://localhost:3002
+        REACT_APP_SERVER_URL: http://localhost:3006
+        REACT_APP_KEYCLOAK_BASE_URL: http://localhost:8080
+        REACT_APP_KEYCLOAK_REALM: master
     ports:
       - "3005:3005"
     environment:
@@ -120,6 +135,11 @@ services:
       - "3006:3006"
     environment:
       - PORT=3006
+      - KEYCLOAK_BASE_URL=http://keycloak:8080
+      - KEYCLOAK_REALM=master
+      - CLIENT_ID=promchronic
+      - CLIENT_SECRET=t3XotTJpI9mWme7trHhHEPRwxJhHA87i
+      - REDIRECT_URI=http://localhost:3005/auth/callback
     volumes:
       - ./client_server:/app
       - /app/node_modules
@@ -127,4 +147,4 @@ services:
       - keycloak
 
 volumes:
-  postgres_data: 
+  postgres_data:

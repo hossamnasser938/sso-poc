@@ -1,4 +1,4 @@
-import { Controller, Get, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, UseGuards } from '@nestjs/common';
 import { AppService } from './app.service';
 import { KeycloakJwtGuard } from './auth/jwt.guard';
 
@@ -6,11 +6,16 @@ import { KeycloakJwtGuard } from './auth/jwt.guard';
 export class AppController {
   constructor(private readonly appService: AppService) {}
 
+  @Post('token')
+  async getToken(@Body() body: { code: string }) {
+    return this.appService.getToken(body.code);
+  }
+
   @Get('test-auth-api')
   @UseGuards(KeycloakJwtGuard)
   async testAuthApi() {
     return {
-      message: 'Test successful'
-    }
+      message: 'Test successful',
+    };
   }
 }
