@@ -43,7 +43,7 @@ export class AppService {
         },
       );
 
-      return response.data.id_token;
+      return response.data.access_token;
     } catch (err) {
       console.error(`failed to get access token ${err}`);
       throw err;

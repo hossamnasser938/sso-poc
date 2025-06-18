@@ -5,6 +5,7 @@ interface AuthContextType {
   isAuthenticated: boolean;
   token: string | null;
   login: () => void;
+  register: () => void;
   logout: () => void;
   handleTokenAuthCallback: (token: string) => void;
   handleCodeAuthCallback: (code: string) => void;
@@ -40,6 +41,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     window.location.href = `${KEYCLOAK_BASE_URL}/realms/${KEYCLOAK_REALM}/protocol/openid-connect/auth?scope=openid&response_type=code&client_id=${CLIENT_ID}&redirect_uri=${redirectUri}&state=xxxxx`;
   };
 
+  const register = () => {
+    // Redirect to org_auth login page
+    const baseUrl = window.location.origin;
+    const redirectUri = encodeURIComponent(`${baseUrl}/auth/callback`);
+    window.location.href = `${AUTH_URL}/register?client_id=${CLIENT_ID}&redirect_uri=${redirectUri}`;
+  };
+
   const logout = () => {
     localStorage.removeItem("token");
     setToken(null);
@@ -70,6 +78,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         isAuthenticated,
         token,
         login,
+        register,
         logout,
         handleTokenAuthCallback,
         handleCodeAuthCallback,

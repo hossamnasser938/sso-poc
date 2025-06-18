@@ -1,13 +1,20 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import { AuthProvider, useAuth } from './context/AuthContext';
-import AuthCallback from './components/AuthCallback';
-import { AppBar, Toolbar, Typography, Button, Container, Box } from '@mui/material';
+import React from "react";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { AuthProvider, useAuth } from "./context/AuthContext";
+import AuthCallback from "./components/AuthCallback";
+import {
+  AppBar,
+  Toolbar,
+  Typography,
+  Button,
+  Container,
+  Box,
+} from "@mui/material";
 
 const CLIENT_NAME = process.env.REACT_APP_CLIENT_NAME;
 
 const MainContent: React.FC = () => {
-  const { isAuthenticated, login, logout } = useAuth();
+  const { isAuthenticated, login, register, logout } = useAuth();
 
   return (
     <Box>
@@ -47,6 +54,9 @@ const MainContent: React.FC = () => {
             </Typography>
             <Button variant="contained" onClick={login}>
               Login
+            </Button>
+            <Button variant="outlined" onClick={register}>
+              Register
             </Button>
           </Box>
         )}
